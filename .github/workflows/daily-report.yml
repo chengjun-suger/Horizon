@@ -1,7 +1,7 @@
 name: Daily Report
 
 # Generates the daily Horizon digest from data/config.pages.json and publishes
-# it to GitHub Pages (gh-pages branch). Requires the DEEPSEEK_API_KEY secret.
+# it to GitHub Pages (gh-pages branch). Requires the OPENROUTER_API_KEY secret.
 
 on:
   schedule:
@@ -25,10 +25,10 @@ jobs:
     steps:
       - name: Check required secret
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          if [ -z "$DEEPSEEK_API_KEY" ]; then
-            echo "::error::Add the DEEPSEEK_API_KEY repository secret (Settings > Secrets and variables > Actions)."
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::error::Add the OPENROUTER_API_KEY repository secret (Settings > Secrets and variables > Actions)."
             exit 1
           fi
 
@@ -53,7 +53,7 @@ jobs:
 
       - name: Run Horizon
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}  # higher GitHub API rate limit for the github source
         run: uv run --locked horizon --hours 24
 
