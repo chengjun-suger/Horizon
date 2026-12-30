@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 from .localization import (  # noqa: F401  (LABELS re-exported)
-    LABELS, block_lead, get_labels, isolate, isolate_ltr, normalize_language,
+    LABELS, block_lead, get_labels, heading_language, isolate, isolate_ltr, normalize_language,
 )
 from .markdown_utils import MARKDOWN_BACKSLASH_RE
 from ..common.links import encode_digest_url, http_link
@@ -127,8 +127,11 @@ class DailySummarizer:
         return names.get(
             language,
             names.get(
-                "default",
-                profile_id.replace("-", " ").replace("_", " ").title(),
+                heading_language(language),
+                names.get(
+                    "default",
+                    profile_id.replace("-", " ").replace("_", " ").title(),
+                ),
             ),
         )
 

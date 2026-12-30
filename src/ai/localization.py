@@ -45,9 +45,19 @@ def _is_left_to_right(text: str) -> bool:
     return bool(text.strip()) and not any(unicodedata.bidirectional(char) in ("R", "AL") for char in text)
 
 
+# Output language with Simplified Chinese headings and labels over English body text.
+ZH_HEADINGS_EN_BODY = "zh-x-en"
+
+
+def heading_language(language: str) -> str:
+    """The language of a digest's fixed labels and headings."""
+    return "zh" if language.lower() == ZH_HEADINGS_EN_BODY else language
+
+
 def normalize_language(text: str, language: str) -> str:
     """Normalize generated text to the script implied by its language tag."""
-    if language.lower() == "zh":
+    # Converting to Simplified Chinese leaves English text unchanged.
+    if language.lower() in ("zh", ZH_HEADINGS_EN_BODY):
         return _TRADITIONAL_TO_SIMPLIFIED.convert(text)
     return text
 
@@ -232,7 +242,7 @@ LABELS = {
 
 def get_labels(language: str) -> dict[str, str]:
     """Return UI labels for a language tag, falling back to English."""
-    return LABELS.get(language.lower(), LABELS["en"])
+    return LABELS.get(heading_language(language).lower(), LABELS["en"])
 
 
 def block_lead(title: str, language: str) -> str:
