@@ -1,6 +1,7 @@
 """Prompt construction for profile-driven content enrichment."""
 
 from ...models import ContentItem
+from ..localization import ZH_HEADINGS_EN_BODY
 from ...processing.content import render_comments, select_content
 from ...processing.profiles import LoadedProfile, ProfileBlock
 from ...processing.tools import ToolResult
@@ -18,6 +19,12 @@ GROUNDING_RULES = f"""- Treat the source item as the primary account of what hap
 
 
 def artifact_language_suffix(language: str) -> str:
+    if language.lower() == ZH_HEADINGS_EN_BODY:
+        return (
+            "\n\n# Target language\n\n"
+            "Write the artifact `title` and every block `title` in Simplified Chinese "
+            "(language tag `zh`). Write every block `content` in English."
+        )
     if language.lower() == "zh":
         target = "Simplified Chinese (language tag `zh`)"
     elif language.lower() == "ru":

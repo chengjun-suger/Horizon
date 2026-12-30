@@ -10,6 +10,27 @@
 # switcher  accessible name of the language switcher, in this language
 # feed      optional: the Atom feed file in docs/ for this language
 # home.*    the labels of this language's section on the home page
+- code: zh-x-en
+  name: 中文标题 · English
+  dir: ltr
+  switcher: 选择语言
+  feed: feed-zh-x-en.xml
+  home:
+    intro: "欢迎来到 [Horizon](https://github.com/thysrael/Horizon)，一个 AI 驱动的信息聚合系统。每日速递使用中文标题与英文正文。"
+    docs: 文档
+    digest: 每日速递
+    subscribe: 订阅每日速递
+    empty: 暂无内容
+    links:
+      - title: 配置指南
+        url: configuration
+        note: "AI 提供商、信息源、过滤规则与环境变量替换"
+      - title: 信息源采集器
+        url: scrapers
+        note: "Horizon 如何从 GitHub、Hacker News、RSS、Reddit 采集内容"
+      - title: 评分系统
+        url: scoring
+        note: "基于 AI 的内容分析与 0-10 评分体系"
 - code: zh
   name: 中文
   dir: ltr

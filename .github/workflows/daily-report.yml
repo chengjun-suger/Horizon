@@ -1,0 +1,74 @@
+name: Daily Report
+
+# Generates the daily Horizon digest from data/config.pages.json and publishes
+# it to GitHub Pages (gh-pages branch). Requires the DEEPSEEK_API_KEY secret.
+
+on:
+  schedule:
+    # GitHub schedules in UTC and often starts late. 14:00 UTC is 06:00 PST.
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write  # push the generated site to gh-pages
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Check required secret
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "::error::Add the DEEPSEEK_API_KEY repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.26"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Use the Pages config
+        run: cp data/config.pages.json data/config.json
+
+      - name: Run Horizon
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}  # higher GitHub API rate limit for the github source
+        run: uv run --locked horizon --hours 24
+
+      - name: Set current date
+        run: echo "DATE=$(date -u +'%Y-%m-%d')" >> "$GITHUB_ENV"
+
+      - name: Prepare monthly language indexes
+        run: bash scripts/pages-language-index.sh --include-published
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          keep_files: true  # keep earlier digests on gh-pages
+          commit_message: "Daily report: ${{ env.DATE }}"
+          publish_branch: gh-pages
+          enable_jekyll: true
